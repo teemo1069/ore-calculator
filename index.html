@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>礦石與礦條換算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="card p-6 mb-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">礦石單位換算器</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 礦條類別 (高倍率優先) -->
+                <div class="space-y-4">
+                    <h2 class="font-semibold text-blue-600">礦條單位</h2>
+                    <div>
+                        <label class="block text-sm text-gray-500">箱 (礦條)</label>
+                        <input type="number" id="box_bar" class="w-full p-2 border rounded" placeholder="0" oninput="convert('box_bar')">
+                        <p class="text-xs text-gray-400 mt-1">1 箱 = 800 條</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500">組 (礦條)</label>
+                        <input type="number" id="group_bar" class="w-full p-2 border rounded" placeholder="0" oninput="convert('group_bar')">
+                        <p class="text-xs text-gray-400 mt-1">1 組 = 80 條</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500">條 (礦條)</label>
+                        <input type="number" id="unit_bar" class="w-full p-2 border rounded" placeholder="0" oninput="convert('unit_bar')">
+                        <p class="text-xs text-gray-400 mt-1">1 條 = 20 個礦</p>
+                    </div>
+                </div>
+
+                <!-- 礦石類別 -->
+                <div class="space-y-4">
+                    <h2 class="font-semibold text-orange-600">礦石單位</h2>
+                    <div>
+                        <label class="block text-sm text-gray-500">箱 (礦石)</label>
+                        <input type="number" id="box_ore" class="w-full p-2 border rounded" placeholder="0" oninput="convert('box_ore')">
+                        <p class="text-xs text-gray-400 mt-1">1 箱 = 800 個</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500">組 (礦石)</label>
+                        <input type="number" id="group_ore" class="w-full p-2 border rounded" placeholder="0" oninput="convert('group_ore')">
+                        <p class="text-xs text-gray-400 mt-1">1 組 = 80 個</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500">個 (礦石總數)</label>
+                        <input type="number" id="total_ore" class="w-full p-2 border rounded" placeholder="0" oninput="convert('total_ore')">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                <h3 class="text-sm font-bold text-gray-700 mb-2">當前邏輯摘要：</h3>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• 1 箱礦條 = 20 箱礦</li>
+                    <li>• 1 組礦條 = 20 組礦</li>
+                    <li>• 1 條礦條 = 20 個礦石</li>
+                </ul>
+            </div>
+            
+            <button onclick="resetFields()" class="mt-4 w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded transition">
+                重置清空
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const RATIOS = {
+            ORE_PER_BAR: 20,
+            BAR_PER_GROUP: 80,
+            BAR_PER_BOX: 800,
+            ORE_PER_GROUP: 80,
+            ORE_PER_BOX: 800
+        };
+
+        function convert(source) {
+            const val = parseFloat(document.getElementById(source).value) || 0;
+            let totalOre = 0;
+
+            // 先換算成最小單位：礦石總數
+            switch(source) {
+                case 'box_bar': totalOre = val * RATIOS.BAR_PER_BOX * RATIOS.ORE_PER_BAR; break;
+                case 'group_bar': totalOre = val * RATIOS.BAR_PER_GROUP * RATIOS.ORE_PER_BAR; break;
+                case 'unit_bar': totalOre = val * RATIOS.ORE_PER_BAR; break;
+                case 'box_ore': totalOre = val * RATIOS.ORE_PER_BOX; break;
+                case 'group_ore': totalOre = val * RATIOS.ORE_PER_GROUP; break;
+                case 'total_ore': totalOre = val; break;
+            }
+
+            // 更新所有欄位
+            if (source !== 'box_bar') document.getElementById('box_bar').value = (totalOre / (RATIOS.BAR_PER_BOX * RATIOS.ORE_PER_BAR)).toFixed(2).replace(/\.00$/, '');
+            if (source !== 'group_bar') document.getElementById('group_bar').value = (totalOre / (RATIOS.BAR_PER_GROUP * RATIOS.ORE_PER_BAR)).toFixed(2).replace(/\.00$/, '');
+            if (source !== 'unit_bar') document.getElementById('unit_bar').value = (totalOre / RATIOS.ORE_PER_BAR).toFixed(2).replace(/\.00$/, '');
+            if (source !== 'box_ore') document.getElementById('box_ore').value = (totalOre / RATIOS.ORE_PER_BOX).toFixed(2).replace(/\.00$/, '');
+            if (source !== 'group_ore') document.getElementById('group_ore').value = (totalOre / RATIOS.ORE_PER_GROUP).toFixed(2).replace(/\.00$/, '');
+            if (source !== 'total_ore') document.getElementById('total_ore').value = totalOre;
+        }
+
+        function resetFields() {
+            const ids = ['box_bar', 'group_bar', 'unit_bar', 'box_ore', 'group_ore', 'total_ore'];
+            ids.forEach(id => document.getElementById(id).value = '');
+        }
+    </script>
+</body>
+</html>
